@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Student Management System</title>
+
+    <style>
+        /* TOAST NOTIFICATIONS */
+
+        .toast-container {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 340px;
+            max-width: calc(100% - 30px);
+        }
+
+        .toast {
+            padding: 16px 18px;
+            border-radius: 15px;
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+            animation: toastSlideIn 0.4s ease forwards;
+        }
+
+        .toast.success {
+            background: rgba(25, 95, 60, 0.92);
+            border: 1px solid rgba(100, 255, 160, 0.4);
+            color: #a5ffc5;
+        }
+
+        .toast.error {
+            background: rgba(105, 30, 55, 0.94);
+            border: 1px solid rgba(255, 120, 160, 0.4);
+            color: #ffb0c2;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .toast-description {
+            font-size: 12px;
+            opacity: 0.85;
+        }
+
+        .toast-close {
+            background: transparent;
+            border: none;
+            color: inherit;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .toast.hide {
+            animation: toastSlideOut 0.35s ease forwards;
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes toastSlideOut {
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .toast-container {
+                right: 15px;
+                left: 15px;
+                width: auto;
+            }
+        }
+
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            color: #fff;
+            background:
+                radial-gradient(ellipse at 15% 15%, #512b91 0%, transparent 38%),
+                radial-gradient(ellipse at 85% 75%, #352078 0%, transparent 40%),
+                linear-gradient(135deg, #080713, #100c25 55%, #080713);
+            background-attachment: fixed;
+        }
+
+        /* Ambient background lighting */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(177, 130, 255, 0.12), transparent 45%),
+                radial-gradient(circle at 0% 100%, rgba(104, 70, 255, 0.12), transparent 35%);
+            z-index: -1;
+        }
+
+        /* Header glass */
+
+        header {
+            position: relative;
+            overflow: hidden;
+
+            max-width: 1150px;
+            width: calc(100% - 44px);
+            margin: 25px auto 0;
+
+            padding: 25px 32px;
+
+            background: linear-gradient(135deg,
+                    rgba(255, 255, 255, 0.14),
+                    rgba(255, 255, 255, 0.045));
+
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 22px;
+
+            box-shadow:
+                0 12px 40px rgba(0, 0, 0, 0.28),
+                0 0 25px rgba(145, 90, 255, 0.12),
+                inset 0 1px 1px rgba(255, 255, 255, 0.25);
+        }
+
+        header::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 8%;
+            width: 84%;
+            height: 1px;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.65),
+                    transparent);
+        }
+
+        header h1 {
+            font-size: 27px;
+            font-weight: 650;
+            letter-spacing: 0.4px;
+        }
+
+        header p {
+            margin-top: 8px;
+            color: #c9b9ed;
+        }
+
+
+        /* Main layout */
+        main {
+            max-width: 1150px;
+            margin: 38px auto;
+            padding: 0 22px;
+        }
+
+        /* Glass cards */
+        .card {
+            position: relative;
+            overflow: hidden;
+            background:
+                linear-gradient(135deg,
+                    rgba(255, 255, 255, 0.13),
+                    rgba(255, 255, 255, 0.035) 45%,
+                    rgba(145, 100, 255, 0.07));
+            backdrop-filter: blur(28px) saturate(180%);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.19);
+            border-radius: 20px;
+            padding: 26px;
+            box-shadow:
+                0 18px 45px rgba(0, 0, 0, 0.25),
+                inset 0 1px 1px rgba(255, 255, 255, 0.25),
+                inset 0 -1px 1px rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 8%;
+            width: 84%;
+            height: 1px;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.5),
+                    transparent);
+            pointer-events: none;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(192, 160, 255, 0.4);
+        }
+
+        /* Statistics */
+        .stats {
+            display: flex;
+            gap: 22px;
+            margin-bottom: 28px;
+        }
+
+        .stats .card {
+            flex: 1;
+        }
+
+        .stats h2 {
+            margin-top: 12px;
+            font-size: 36px;
+            color: #d6baff;
+            text-shadow: 0 0 22px rgba(178, 126, 255, 0.7);
+        }
+
+        .section {
+            margin-bottom: 26px;
+        }
+
+        .section h2 {
+            margin-bottom: 21px;
+            color: #f3eaff;
+            font-size: 21px;
+        }
+
+        /* Form */
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(10, 7, 27, 0.35);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            box-shadow: inset 0 1px 5px rgba(0, 0, 0, 0.15);
+            transition: 0.25s;
+        }
+
+        input::placeholder {
+            color: #b9acd4;
+        }
+
+        input:focus {
+            border-color: rgba(192, 155, 255, 0.8);
+            box-shadow:
+                0 0 0 3px rgba(157, 105, 255, 0.13),
+                0 0 22px rgba(157, 105, 255, 0.2);
+        }
+
+        /* Glass buttons */
+        button {
+            padding: 13px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.23);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+            transition: all 0.25s ease;
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg,
+                    rgba(181, 131, 255, 0.95),
+                    rgba(112, 64, 220, 0.9));
+            box-shadow:
+                0 6px 22px rgba(135, 80, 255, 0.3),
+                inset 0 1px 1px rgba(255, 255, 255, 0.4);
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(155, 100, 255, 0.5);
+        }
+
+        .delete-btn {
+            background: rgba(255, 75, 120, 0.15);
+            color: #ffb3c5;
+            border-color: rgba(255, 120, 160, 0.3);
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 75, 120, 0.3);
+        }
+
+        /* Student table */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+        }
+
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .export-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            background: #198754;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .export-btn:hover {
+            background: #146c43;
+        }
+
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 8px;
+            background: #6c63ff;
+            color: white;
+            cursor: pointer;
+        }
+
+        .pagination button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .pagination span {
+            color: white;
+            font-weight: 500;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        th {
+            color: #d9c4ff;
+            background: rgba(160, 115, 255, 0.12);
+            font-weight: 600;
+        }
+
+        td {
+            color: #e8defa;
+        }
+
+        tbody tr {
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: rgba(185, 145, 255, 0.09);
+        }
+
+        /* Search */
+        #search {
+            max-width: 350px;
+            margin-bottom: 18px;
+        }
+
+        /* Message Appearance */
+        #message,
+        #editMessage {
+            display: none;
+            margin-top: 15px;
+            padding: 13px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            animation: messageAppear 0.3s ease;
+        }
+
+        /* Success Message */
+        #message.message-success,
+        #editMessage.message-success {
+            display: block;
+            color: #9df5c0;
+            background: rgba(60, 220, 130, 0.10);
+            border: 1px solid rgba(100, 255, 160, 0.25);
+            box-shadow: 0 0 18px rgba(80, 255, 150, 0.08);
+        }
+
+        /* Error Message */
+        #message.message-error,
+        #editMessage.message-error {
+            display: block;
+            color: #ff9eaf;
+            background: rgba(255, 75, 120, 0.10);
+            border: 1px solid rgba(255, 120, 160, 0.25);
+            box-shadow: 0 0 18px rgba(255, 75, 120, 0.08);
+        }
+
+        /* Animation */
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Mobile */
+        @media(max-width: 650px) {
+            .stats {
+                flex-direction: column;
+            }
+
+            form {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 22px;
+                width: calc(100% - 30px);
+            }
+
+            .card {
+                padding: 19px;
+            }
+        }
+
+        /* Dashboard Statistics */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            min-height: 165px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-top p {
+            color: #d5c5f2;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .stat-card h2 {
+            margin-top: 2px;
+            font-size: 38px;
+            color: #dfc5ff;
+            text-shadow: 0 0 20px rgba(178, 126, 255, 0.5);
+        }
+
+        .stat-description {
+            color: #b9a9d5;
+            font-size: 12px;
+        }
+
+        .status-active {
+            color: #9df5c0 !important;
+            text-shadow: 0 0 18px rgba(100, 255, 160, 0.3) !important;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            margin-right: 6px;
+            border-radius: 50%;
+            background: #68ed9c;
+            box-shadow: 0 0 10px #68ed9c;
+        }
+
+        @media(max-width: 650px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+        /* Edit Student Modal */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+
+            align-items: center;
+            justify-content: center;
+
+            padding: 20px;
+            background: rgba(5, 3, 15, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 480px;
+            padding: 30px;
+            animation: modalAppear 0.3s ease;
+        }
+
+        .modal-content h2 {
+            color: #f3eaff;
+            margin-bottom: 8px;
+        }
+
+        .modal-subtitle {
+            color: #b9a9d5;
+            margin-bottom: 22px;
+        }
+
+        #editStudentForm {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(15px) scale(0.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .logout-btn {
+            padding: 10px 22px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            backdrop-filter: blur(12px);
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .admin-profile {
+            display: inline-block;
+            margin: 10px 0;
+            padding: 10px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+            backdrop-filter: blur(12px);
+        }
+
+        .admin-profile span {
+            font-weight: bold;
+            color: #c4b5fd;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<body>
+
+    <header>
+        <div class="admin-profile">
+            Logged in as: <span id="adminUsername">Loading...</span>
+        </div>
+        <h1>Online Student Management System</h1>
+        <p>Manage students and academic records</p>
+        <button id="logoutButton" class="logout-btn">Logout</button>
+    </header>
+
+
+    <main>
+
+
+        <div class="stats">
+
+            <!-- Total Students -->
+            <div class="card stat-card">
+                <div class="stat-top">
+                    <p>Total Students</p>
+                </div>
+                <h2 id="totalStudents">0</h2>
+                <span class="stat-description">Registered students</span>
+            </div>
+
+            <!-- Total Courses -->
+            <div class="card stat-card">
+                <div class="stat-top">
+                    <p>Total Courses</p>
+                </div>
+                <h2 id="totalCourses">0</h2>
+                <span class="stat-description">Unique courses</span>
+            </div>
+
+            <!-- System Status -->
+            <div class="card stat-card">
+                <div class="stat-top">
+                    <p>System Status</p>
+                </div>
+                <h2 class="status-active">Active</h2>
+                <span class="stat-description">
+                    <span class="status-dot"></span>
+                    System operational
+                </span>
+            </div>
+
+        </div>
+
+
+        <!-- Add New Student -->
+        <div class="card section">
+
+            <h2>Add New Student</h2>
+
+            <form id="studentForm">
+
+
+                <input type="text" id="name" placeholder="Student Name" required>
+
+                <input type="email" id="email" placeholder="Email Address" required>
+
+                <input type="text" id="course" placeholder="Course" required>
+                <input type="tel" id="phone" name="phone" placeholder="Enter 10-digit mobile number"
+                    pattern="[6-9][0-9]{9}" minlength="10" maxlength="10"
+                    title="Enter a valid 10-digit Indian mobile number" required>
+
+                <input type="text" id="semester" name="semester" placeholder="Enter semester" required>
+
+                <button type="submit" class="add-btn">
+                    Add Student
+                </button>
+
+            </form>
+
+            <p id="message"></p>
+
+        </div>
+
+
+        <!-- Student Records -->
+        <div class="card section">
+
+            <div class="records-header">
+                <h2>Student Records</h2>
+
+                <div>
+    <button type="button" class="export-btn" onclick="exportToExcel()">
+        Export to Excel
+    </button>
+
+    <button type="button" class="export-btn" onclick="exportToPDF()">
+        Export to PDF
+    </button>
+</div>
+            </div>
+
+            <input type="text" id="search" placeholder="Search students...">
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Course</th>
+                            <th>Phone</th>
+                            <th>Semester</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTable">
+                    </tbody>
+
+                </table>
+
+            </div>
+            <div id="pagination" class="pagination"></div>
+        </div>
+
+
+        <!-- Edit Student Modal -->
+        <div id="editModal" class="modal">
+
+            <div class="modal-content card">
+
+                <h2>Edit Student</h2>
+                <p class="modal-subtitle">Update student information</p>
+
+                <form id="editStudentForm">
+
+                    <input type="text" id="editName" placeholder="Student Name" required>
+
+                    <p id="editMessage"></p>
+
+                    <input type="email" id="editEmail" placeholder="Email Address" required>
+
+                    <input type="text" id="editCourse" placeholder="Course" required>
+                    <input type="tel" id="editPhone" placeholder="Phone Number" required>
+                    <input type="text" id="editSemester" placeholder="Semester" required>
+
+                    <div class="modal-actions">
+
+                        <button type="submit" class="add-btn">
+                            Save Changes
+                        </button>
+
+                        <button type="button" class="delete-btn" onclick="closeEditModal()">
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+        <!-- Delete Confirmation Modal -->
+        <div id="deleteModal" class="modal">
+            <div class="modal-content card">
+
+                <h2>Delete Student?</h2>
+
+                <p class="modal-subtitle">
+                    Are you sure you want to delete this student?
+                    This action cannot be undone.
+                </p>
+
+                <div class="modal-actions">
+                    <button type="button" class="delete-btn" onclick="confirmDelete()">
+                        Delete
+                    </button>
+
+                    <button type="button" class="add-btn" onclick="closeDeleteModal()">
+                        Cancel
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+
+    </main>
+
+    <script>
+
+
+        const API = "/api/students";
+
+
+        // GET CSRF TOKEN
+        async function getCsrfHeaders() {
+
+            const response = await fetch("/csrf");
+
+            if (!response.ok) {
+                throw new Error("Unable to get security token");
+            }
+
+            const csrf = await response.json();
+
+            return {
+                [csrf.headerName]: csrf.token
+            };
+        }
+
+
+        let students = [];
+        let currentPage = 1;
+        const rowsPerPage = 5;
+        let currentStudentId = null;
+        let pendingDeleteId = null;
+
+
+        // SHOW SLIDING NOTIFICATION
+        function showMessage(elementId, message, type) {
+
+            let container = document.querySelector(".toast-container");
+
+            if (!container) {
+                container = document.createElement("div");
+                container.className = "toast-container";
+                document.body.appendChild(container);
+            }
+
+            const success = type === "message-success";
+
+            const toast = document.createElement("div");
+            toast.className = success ? "toast success" : "toast error";
+
+            const content = document.createElement("div");
+            content.className = "toast-content";
+
+            const title = document.createElement("div");
+            title.className = "toast-title";
+            title.textContent = success ? "Success" : "Error";
+
+            const description = document.createElement("div");
+            description.className = "toast-description";
+            description.textContent = message;
+
+            const close = document.createElement("button");
+            close.className = "toast-close";
+            close.type = "button";
+            close.textContent = "×";
+
+            content.appendChild(title);
+            content.appendChild(description);
+
+            toast.appendChild(content);
+            toast.appendChild(close);
+
+            container.appendChild(toast);
+
+            close.addEventListener("click", () => removeToast(toast));
+
+            setTimeout(() => removeToast(toast), 4000);
+        }
+
+
+        // REMOVE NOTIFICATION
+        function removeToast(toast) {
+
+            if (!toast || toast.classList.contains("hide")) return;
+
+            toast.classList.add("hide");
+
+            setTimeout(() => toast.remove(), 350);
+        }
+
+
+        // LOAD STUDENTS
+        async function loadStudents() {
+
+            try {
+                const response = await fetch(API);
+
+                if (!response.ok) {
+                    throw new Error("Unable to load students");
+                }
+
+                students = await response.json();
+                displayStudents(students);
+
+            } catch (error) {
+                showMessage("message", error.message, "message-error");
+            }
+        }
+
+
+        // DISPLAY STUDENTS
+        function displayStudents(data) {
+
+            const table = document.getElementById("studentTable");
+            table.innerHTML = "";
+
+            document.getElementById("totalStudents").textContent =
+                students.length;
+
+            const uniqueCourses = new Set(
+                students.map(student =>
+                    (student.course || "").trim().toLowerCase()
+                )
+            );
+
+            document.getElementById("totalCourses").textContent =
+                uniqueCourses.size;
+
+            if (data.length === 0) {
+                table.innerHTML =
+                    '<tr><td colspan="7">No students found</td></tr>';
+
+                document.getElementById("pagination").innerHTML = "";
+                return;
+            }
+
+            const totalPages = Math.ceil(data.length / rowsPerPage);
+
+            if (currentPage > totalPages) {
+                currentPage = totalPages;
+            }
+
+            const start = (currentPage - 1) * rowsPerPage;
+            const paginatedData = data.slice(start, start + rowsPerPage);
+
+            paginatedData.forEach(student => {
+
+                const row = document.createElement("tr");
+
+                [
+                    student.id,
+                    student.name,
+                    student.email,
+                    student.course,
+                    student.phone || "-",
+                    student.semester || "-"
+                ].forEach(value => {
+
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+                const actionCell = document.createElement("td");
+
+                const editButton = document.createElement("button");
+                editButton.textContent = "Edit";
+                editButton.className = "add-btn";
+                editButton.style.marginRight = "8px";
+                editButton.addEventListener("click", () => editStudent(student));
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.className = "delete-btn";
+                deleteButton.addEventListener("click", () =>
+                    deleteStudent(student.id)
+                );
+
+                actionCell.appendChild(editButton);
+                actionCell.appendChild(deleteButton);
+
+                row.appendChild(actionCell);
+                table.appendChild(row);
+            });
+
+            renderPagination(data);
+        }
+        function renderPagination(data) {
+
+            const pagination = document.getElementById("pagination");
+            pagination.innerHTML = "";
+
+            const totalPages = Math.ceil(data.length / rowsPerPage);
+
+            const prevButton = document.createElement("button");
+            prevButton.textContent = "Previous";
+            prevButton.disabled = currentPage === 1;
+
+            prevButton.addEventListener("click", () => {
+                currentPage--;
+                displayStudents(data);
+            });
+
+            const pageInfo = document.createElement("span");
+            pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+
+            const nextButton = document.createElement("button");
+            nextButton.textContent = "Next";
+            nextButton.disabled = currentPage === totalPages;
+
+            nextButton.addEventListener("click", () => {
+                currentPage++;
+                displayStudents(data);
+            });
+
+            pagination.appendChild(prevButton);
+            pagination.appendChild(pageInfo);
+            pagination.appendChild(nextButton);
+        }
+
+        function exportToExcel() {
+
+            if (students.length === 0) {
+                alert("No student records available to export!");
+                return;
+            }
+
+            const excelData = students.map(student => ({
+                "Student ID": student.id,
+                "Name": student.name,
+                "Email": student.email,
+                "Course": student.course,
+                "Phone": student.phone || "-",
+                "Semester": student.semester || "-"
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(excelData);
+
+            const workbook = XLSX.utils.book_new();
+
+            XLSX.utils.book_append_sheet(
+                workbook,
+                worksheet,
+                "Students"
+            );
+
+            XLSX.writeFile(workbook, "Student_Records.xlsx");
+        }
+
+        function exportToPDF() {
+
+    if (students.length === 0) {
+        alert("No student records available to export!");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    doc.setFontSize(18);
+    doc.text("Student Records", 14, 20);
+
+    doc.setFontSize(10);
+
+    let y = 35;
+
+    students.forEach((student, index) => {
+
+        if (y > 270) {
+            doc.addPage();
+            y = 20;
+        }
+
+        doc.text(`ID: ${student.id}`, 14, y);
+        doc.text(`Name: ${student.name || "-"}`, 14, y + 6);
+        doc.text(`Email: ${student.email || "-"}`, 14, y + 12);
+        doc.text(`Course: ${student.course || "-"}`, 14, y + 18);
+        doc.text(`Phone: ${student.phone || "-"}`, 14, y + 24);
+        doc.text(`Semester: ${student.semester || "-"}`, 14, y + 30);
+
+        y += 42;
+    });
+
+    doc.save("Student_Records.pdf");
+}
+
+
+        // ADD STUDENT
+        document.getElementById("studentForm")
+            .addEventListener("submit", async function (event) {
+
+                event.preventDefault();
+
+                const student = {
+                    name: document.getElementById("name").value.trim(),
+                    email: document.getElementById("email").value.trim(),
+                    course: document.getElementById("course").value.trim(),
+                    phone: document.getElementById("phone").value.trim(),
+                    semester: document.getElementById("semester").value.trim()
+                };
+                // Validate phone number
+                if (!/^[6-9][0-9]{9}$/.test(student.phone)) {
+                    showMessage(
+                        "message",
+                        "Please enter a valid 10-digit Indian mobile number.",
+                        "message-error"
+                    );
+                    return;
+                }
+
+                try {
+
+                    const csrfHeaders = await getCsrfHeaders();
+
+                    const response = await fetch(API, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            ...csrfHeaders
+                        },
+                        body: JSON.stringify(student)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(await response.text());
+                    }
+
+                    this.reset();
+                    await loadStudents();
+
+                    showMessage(
+                        "message",
+                        "Student added successfully!",
+                        "message-success"
+                    );
+
+                } catch (error) {
+
+                    showMessage("message", error.message, "message-error");
+                }
+            });
+
+
+        // OPEN DELETE MODAL
+        function deleteStudent(id) {
+
+            pendingDeleteId = id;
+
+            document.getElementById("deleteModal").style.display = "flex";
+        }
+
+
+        // CLOSE DELETE MODAL
+        function closeDeleteModal() {
+
+            document.getElementById("deleteModal").style.display = "none";
+            pendingDeleteId = null;
+        }
+
+
+        // CONFIRM DELETE
+        async function confirmDelete() {
+
+            if (pendingDeleteId === null) return;
+
+            const id = pendingDeleteId;
+
+            try {
+
+                const csrfHeaders = await getCsrfHeaders();
+
+                const response = await fetch(API + "/" + id, {
+                    method: "DELETE",
+                    headers: {
+                        ...csrfHeaders
+                    }
+                });
+                if (!response.ok) {
+                    throw new Error("Could not delete student");
+                }
+
+                closeDeleteModal();
+                await loadStudents();
+
+                showMessage(
+                    "message",
+                    "Student deleted successfully!",
+                    "message-success"
+                );
+
+            } catch (error) {
+
+                closeDeleteModal();
+
+                showMessage("message", error.message, "message-error");
+            }
+        }
+
+
+        // OPEN EDIT MODAL
+        function editStudent(student) {
+
+            currentStudentId = student.id;
+
+            document.getElementById("editName").value = student.name;
+            document.getElementById("editEmail").value = student.email;
+            document.getElementById("editCourse").value = student.course;
+            document.getElementById("editPhone").value = student.phone || "";
+            document.getElementById("editSemester").value = student.semester || "";
+
+            document.getElementById("editMessage").textContent = "";
+            document.getElementById("editMessage").className = "";
+
+            document.getElementById("editModal").style.display = "flex";
+        }
+
+
+        // CLOSE EDIT MODAL
+        function closeEditModal() {
+
+            document.getElementById("editModal").style.display = "none";
+            currentStudentId = null;
+        }
+
+
+        // UPDATE STUDENT
+        document.getElementById("editStudentForm")
+            .addEventListener("submit", async function (event) {
+
+                event.preventDefault();
+
+                const updatedStudent = {
+                    name: document.getElementById("editName").value.trim(),
+                    email: document.getElementById("editEmail").value.trim(),
+                    course: document.getElementById("editCourse").value.trim(),
+                    phone: document.getElementById("editPhone").value.trim(),
+                    semester: document.getElementById("editSemester").value.trim()
+                };
+
+                try {
+
+                    const csrfHeaders = await getCsrfHeaders();
+
+                    const response = await fetch(API + "/" + currentStudentId, {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json",
+                            ...csrfHeaders
+                        },
+                        body: JSON.stringify(updatedStudent)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(await response.text());
+                    }
+
+                    closeEditModal();
+                    await loadStudents();
+
+                    showMessage(
+                        "message",
+                        "Student updated successfully!",
+                        "message-success"
+                    );
+
+                } catch (error) {
+
+                    showMessage(
+                        "editMessage",
+                        error.message,
+                        "message-error"
+                    );
+                }
+            });
+
+
+        // SEARCH STUDENTS
+        document.getElementById("search")
+            .addEventListener("input", function () {
+
+                const query = this.value.toLowerCase();
+
+                const filtered = students.filter(student =>
+                    (student.name || "").toLowerCase().includes(query) ||
+                    (student.email || "").toLowerCase().includes(query) ||
+                    (student.course || "").toLowerCase().includes(query)
+                );
+
+                displayStudents(filtered);
+                currentPage = 1;
+            });
+
+
+        // LOAD RECORDS
+        loadStudents();
+
+        document.getElementById("logoutButton").addEventListener("click", async function () {
+
+            try {
+                const csrfHeaders = await getCsrfHeaders();
+
+                const response = await fetch("/logout", {
+                    method: "POST",
+                    headers: {
+                        ...csrfHeaders
+                    }
+                });
+
+                if (response.ok || response.redirected) {
+                    window.location.href = "/login.html?logout";
+                } else {
+                    throw new Error("Logout failed");
+                }
+
+            } catch (error) {
+                alert(error.message);
+            }
+
+        });
+
+        async function loadAdminProfile() {
+
+            try {
+                const response = await fetch("/api/admin/profile");
+
+                if (!response.ok) {
+                    throw new Error("Unable to load admin profile");
+                }
+
+                const username = await response.text();
+
+                document.getElementById("adminUsername").textContent = username;
+
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        loadAdminProfile();
+
+    </script>
+
+</body>
+
+</html>
